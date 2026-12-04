@@ -3340,7 +3340,7 @@ class ALDocumentBundle(DAList):
 
         # Whole row put together
         html = f"""
-        <div class="row al_doc_table_row al_send_bundle {name}" id="al_send_bundle_{name}" name="al_send_bundle_{name}">
+        <div class="row al_doc_table_row al_send_bundle {name}" id="al_send_bundle_{name}">
           <div class="col col-12 col-sm-9 al_email_input_col">{ input_html }</div>
           <div class="col col-12 col-sm-3 al_email_send_col al_buttons">{ send_button }</div>
         </div>
@@ -3501,7 +3501,7 @@ class ALDocumentBundle(DAList):
 
         # Container of whole email section with header
         return_str = f"""
-  <fieldset class="al_send_bundle al_send_section_alone {html_safe_str(self.instanceName)}" id="al_send_bundle_{name}" name="al_send_bundle_{name}">
+  <fieldset class="al_send_bundle al_send_section_alone {html_safe_str(self.instanceName)}" id="al_send_bundle_{name}">
     <legend class="{email_legend_class} al_doc_email_header">{str(self.get_email_copy)}</legend> 
     """
         # "Editable" checkbox
