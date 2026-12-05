@@ -1,4 +1,5 @@
 from copy import deepcopy
+from html import escape
 from typing import Callable, Dict, List, Literal, Union, Optional, Any
 from docassemble.base.util import (
     Address,
@@ -970,7 +971,7 @@ class ALAddressList(DAList):
             one_line = str(item.on_one_line())
         else:
             one_line = ""
-        return f'<a href="{url}" role="button" class="{classes}" aria-label="{word("Edit")} {one_line}"><span class="text-nowrap"><i class="fa-solid fa-pencil-alt"></i> {word("Edit")}</span></a> '
+        return f'<a href="{url}" role="button" class="{classes}" aria-label="{word("Edit")} {escape(one_line)}"><span class="text-nowrap"><i class="fa-solid fa-pencil-alt"></i> {word("Edit")}</span></a> '
 
     def _delete_button(self, url, classes, item=None):
         """Overrides the DAList delete button function to include the address being deleted in the label"""
@@ -978,7 +979,7 @@ class ALAddressList(DAList):
             one_line = str(item.on_one_line())
         else:
             one_line = ""
-        return f'<a href="{url}" role="button" class="{classes}" aria-label="{word("Delete")} {one_line}"><span class="text-nowrap"><i class="fa-solid fa-trash"></i> {word("Delete")}</span></a>'
+        return f'<a href="{url}" role="button" class="{classes}" aria-label="{word("Delete")} {escape(one_line)}"><span class="text-nowrap"><i class="fa-solid fa-trash"></i> {word("Delete")}</span></a>'
 
 
 class ALNameList(DAList):
@@ -1035,13 +1036,13 @@ class ALNameList(DAList):
         """Overrides the DAList edit button function to include the name being edited in the label"""
         if not item:
             item = ""
-        return f'<a href="{url}" role="button" class="{classes}" aria-label="{word("Edit")} {str(item)}"><span class="text-nowrap"><i class="fa-solid fa-pencil-alt"></i> {word("Edit")}</span></a> '
+        return f'<a href="{url}" role="button" class="{classes}" aria-label="{word("Edit")} {escape(str(item))}"><span class="text-nowrap"><i class="fa-solid fa-pencil-alt"></i> {word("Edit")}</span></a> '
 
     def _delete_button(self, url, classes, item=None):
         """Overrides the DAList delete button function to include the name being deleted in the label"""
         if not item:
             item = ""
-        return f'<a href="{url}" role="button" class="{classes}" aria-label="{word("Delete")} {str(item)}"><span class="text-nowrap"><i class="fa-solid fa-trash"></i> {word("Delete")}</span></a>'
+        return f'<a href="{url}" role="button" class="{classes}" aria-label="{word("Delete")} {escape(str(item))}"><span class="text-nowrap"><i class="fa-solid fa-trash"></i> {word("Delete")}</span></a>'
 
 
 class ALPeopleList(DAList):
@@ -1429,13 +1430,13 @@ class ALPeopleList(DAList):
         """Overrides the DAList edit button function to include the name of the individual being edited in the label"""
         if not item:
             item = ""
-        return f'<a href="{url}" role="button" class="{classes}" aria-label="{word("Edit")} {str(item)}"><span class="text-nowrap"><i class="fa-solid fa-pencil-alt"></i> {word("Edit")}</span></a> '
+        return f'<a href="{url}" role="button" class="{classes}" aria-label="{word("Edit")} {escape(str(item))}"><span class="text-nowrap"><i class="fa-solid fa-pencil-alt"></i> {word("Edit")}</span></a> '
 
     def _delete_button(self, url, classes, item=None):
         """Overrides the DAList delete button function to include the name of the individual being deleted in the label"""
         if not item:
             item = ""
-        return f'<a href="{url}" role="button" class="{classes}" aria-label="{word("Delete")} {str(item)}"><span class="text-nowrap"><i class="fa-solid fa-trash"></i> {word("Delete")}</span></a>'
+        return f'<a href="{url}" role="button" class="{classes}" aria-label="{word("Delete")} {escape(str(item))}"><span class="text-nowrap"><i class="fa-solid fa-trash"></i> {word("Delete")}</span></a>'
 
 
 class _SignatureAltText:
