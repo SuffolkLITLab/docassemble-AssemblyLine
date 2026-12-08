@@ -1078,12 +1078,23 @@ class ALPeopleTable(DALazyTableTemplate):
         """Return the editable people table as Markdown."""
         return self.display_table.content
 
-    def show(self, **kwargs):
-        """Show the people table with the requested display options."""
+    def show(self, **kwargs) -> str:
+        """Render the people review table.
+
+        Args:
+            **kwargs: Docassemble table options, such as `editable=False` to hide row actions.
+
+        Returns:
+            str: The rendered table in Markdown format.
+        """
         return self.display_table.show(**kwargs)
 
-    def header_and_contents(self):
-        """Return translated headers and the original text of each escaped cell."""
+    def header_and_contents(self) -> tuple[List[str], List[List[str]]]:
+        """Get the people table data for export.
+
+        Returns:
+            tuple: The translated column headers and rows of plain-text cell values.
+        """
         headers, rows = self.display_table.header_and_contents()
         # Unescape once so a literal entity typed by the user stays literal.
         return headers, [[unescape(cell) for cell in row] for row in rows]
