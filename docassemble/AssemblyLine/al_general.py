@@ -40,6 +40,7 @@ from docassemble.base.util import (
 )
 import docassemble.base.functions
 import random
+import string
 import re
 import pycountry
 
@@ -71,7 +72,24 @@ __all__ = [
     "VCIndividual",
     "will_send_to_real_court",
     "is_sms_enabled",
+    "escape_markdown",
 ]
+
+_MARKDOWN_ENTITIES = {ord(char): f"&#{ord(char)};" for char in string.punctuation}
+
+
+def escape_markdown(value: Any) -> str:
+    """Render a plain-text value literally in a Markdown table cell or button label.
+
+    Args:
+        value: The text or object to display. None produces an empty string.
+
+    Returns:
+        str: Display text with ASCII punctuation encoded as character references.
+    """
+    # Character references survive both Docassemble's table processing and Markdown.
+    return ("" if value is None else str(value)).translate(_MARKDOWN_ENTITIES)
+
 
 ##########################################################
 # Base classes
@@ -1427,15 +1445,11 @@ class ALPeopleList(DAList):
 
     def _edit_button(self, url, classes, item=None):
         """Overrides the DAList edit button function to include the name of the individual being edited in the label"""
-        if not item:
-            item = ""
-        return f'<a href="{url}" role="button" class="{classes}" aria-label="{word("Edit")} {str(item)}"><span class="text-nowrap"><i class="fa-solid fa-pencil-alt"></i> {word("Edit")}</span></a> '
+        return f'<a href="{url}" role="button" class="{classes}" aria-label="{word("Edit")} {escape_markdown(item)}"><span class="text-nowrap"><i class="fa-solid fa-pencil-alt"></i> {word("Edit")}</span></a> '
 
     def _delete_button(self, url, classes, item=None):
         """Overrides the DAList delete button function to include the name of the individual being deleted in the label"""
-        if not item:
-            item = ""
-        return f'<a href="{url}" role="button" class="{classes}" aria-label="{word("Delete")} {str(item)}"><span class="text-nowrap"><i class="fa-solid fa-trash"></i> {word("Delete")}</span></a>'
+        return f'<a href="{url}" role="button" class="{classes}" aria-label="{word("Delete")} {escape_markdown(item)}"><span class="text-nowrap"><i class="fa-solid fa-trash"></i> {word("Delete")}</span></a>'
 
 
 class _SignatureAltText:
