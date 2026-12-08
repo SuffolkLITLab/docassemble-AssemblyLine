@@ -898,11 +898,7 @@ subquestion: |
 continue button field: other_parties.revisit
 ---
 generic object: ALPeopleList
-objects:
-  - x.table: ALPeopleTable
----
-generic object: ALPeopleList
-table: x.table.display_table
+table: x.table
 rows: x
 columns:
   - Name: |
