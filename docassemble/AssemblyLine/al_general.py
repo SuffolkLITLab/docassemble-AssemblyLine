@@ -71,10 +71,30 @@ __all__ = [
     "VCIndividual",
     "will_send_to_real_court",
     "is_sms_enabled",
+    "escape_markdown",
 ]
 
 ##########################################################
 # Base classes
+
+_MARKDOWN_ESCAPE_CHARS = "\\`*_{}[]()#+-.!|"
+
+
+def escape_markdown(value: Any) -> str:
+    """Escape markdown punctuation so user-entered text is safe in review tables.
+
+    Docassemble review tables render cell values as markdown. A backtick or other
+    markdown character in a name/email/address can break the table and leave the
+    edit controls unusable (see SuffolkLITLab/docassemble-AssemblyLine#1149).
+
+    Args:
+        value: Any value that will be stringified into a markdown table cell.
+
+    Returns:
+        str: The string with markdown special characters backslash-escaped.
+    """
+    text = "" if value is None else str(value)
+    return "".join(("\\" + ch) if ch in _MARKDOWN_ESCAPE_CHARS else ch for ch in text)
 
 
 def safe_subdivision_type(country_code: str) -> Optional[str]:

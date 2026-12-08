@@ -3,7 +3,13 @@
 import importlib
 import unittest
 from .test_helpers import ContextForTests
-from .al_general import ALIndividual, ALAddress, ALPeopleList, get_visible_al_nav_items
+from .al_general import (
+    ALIndividual,
+    ALAddress,
+    ALPeopleList,
+    escape_markdown,
+    get_visible_al_nav_items,
+)
 from unittest.mock import Mock, patch
 from docassemble.base.util import DADict
 from docassemble.base.functions import value as da_value
@@ -1105,6 +1111,19 @@ class test_get_visible_al_nav_items(unittest.TestCase):
         ]
 
         self.assertEqual(get_visible_al_nav_items(data), expected)
+
+
+class test_escape_markdown(unittest.TestCase):
+    def test_escapes_backtick_in_name(self):
+        # ILAO report: backtick in a defendant name breaks review-table markdown (#1149)
+        self.assertEqual(escape_markdown("qwer`asdf"), r"qwer\`asdf")
+
+    def test_escapes_common_markdown_punctuation(self):
+        self.assertEqual(escape_markdown("*bold*_under_"), r"\*bold\*\_under\_")
+
+    def test_none_and_empty(self):
+        self.assertEqual(escape_markdown(None), "")
+        self.assertEqual(escape_markdown(""), "")
 
 
 if __name__ == "__main__":
