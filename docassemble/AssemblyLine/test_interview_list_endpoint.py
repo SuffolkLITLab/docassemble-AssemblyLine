@@ -3,7 +3,7 @@
 import re
 from datetime import datetime
 from unittest.mock import MagicMock, patch
-from .test_helpers import ContextForTests, set_empty_thread, ExitStack
+from .test_helpers import set_empty_thread, ExitStack
 
 import pytest
 from jinja2 import Environment
@@ -21,11 +21,6 @@ except (SystemExit, ModuleNotFoundError) as ex:
         f"requires a running docassemble server: {ex}",
         allow_module_level=True,
     )
-
-
-@pytest.fixture(autouse=True)
-def thread_fixture():
-    return ContextForTests("docassemble.AssemblyLine").__enter__()
 
 
 class FakeUser:

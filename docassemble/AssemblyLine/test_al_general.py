@@ -3,7 +3,6 @@
 import importlib
 import unittest
 from bs4 import BeautifulSoup
-from .test_helpers import ContextForTests
 from .al_general import (
     ALIndividual,
     ALAddress,
@@ -1116,12 +1115,11 @@ class test_get_visible_al_nav_items(unittest.TestCase):
 
 def test_backticks_in_people_review_table():
     name = "qwer`asdf"
-    with ContextForTests("docassemble.AssemblyLine"):
-        people = ALPeopleList("people")
-        edit = people._edit_button("/edit", "", name)
-        delete = people._delete_button("/delete", "", name)
-        table = f"| Name | Actions |\n| --- | --- |\n| {escape_markdown(name)} | {edit}{delete} |"
-        row = BeautifulSoup(this_thread.markdown.convert(table), "html.parser").tbody.tr
+    people = ALPeopleList("people")
+    edit = people._edit_button("/edit", "", name)
+    delete = people._delete_button("/delete", "", name)
+    table = f"| Name | Actions |\n| --- | --- |\n| {escape_markdown(name)} | {edit}{delete} |"
+    row = BeautifulSoup(this_thread.markdown.convert(table), "html.parser").tbody.tr
     assert row.td.get_text() == name
     assert [(a["aria-label"], a["href"]) for a in row.find_all("a")] == [
         (f"Edit {name}", "/edit"),

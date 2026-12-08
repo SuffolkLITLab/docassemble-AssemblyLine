@@ -3,20 +3,14 @@
 from docassemble.base import functions
 import pandas as pd
 import pytest
-from .test_helpers import ContextForTests, set_thread_package, ExitStack
+from .test_helpers import set_thread_package
 
 from .al_courts import ALCourtLoader
 
 
-@pytest.fixture(autouse=True)
-def thread_fixture():
-    return ContextForTests("docassemble.AssemblyLine").__enter__()
-
-
 @pytest.fixture
 def courts(monkeypatch, thread_fixture):
-    stack = ExitStack()
-    set_thread_package(stack, "docassemble.AssemblyLine")
+    set_thread_package(thread_fixture.stack, "docassemble.AssemblyLine")
     frame = pd.DataFrame(
         {
             "name": ["North Court", "South Court", "Other Court"],
@@ -69,7 +63,7 @@ def test_existing_single_column_and_unfiltered_calls(courts):
     ],
 )
 @pytest.mark.parametrize("search_columns", ["name", ["name", "department"]])
-def test_no_matches_with_search(courts, filters, search_columns, thread_fixture):
+def test_no_matches_with_search(courts, filters, search_columns):
     loader, frame = courts
     assert (
         loader.filter_courts(

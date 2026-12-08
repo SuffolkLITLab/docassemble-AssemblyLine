@@ -11,13 +11,6 @@ import pytest
 
 from docassemble.AssemblyLine import sessions
 
-from .test_helpers import ContextForTests
-
-
-@pytest.fixture(autouse=True)
-def thread_fixture():
-    return ContextForTests("docassemble.AssemblyLine").__enter__()
-
 
 @pytest.fixture(autouse=True)
 def empty_system_interviews(monkeypatch):

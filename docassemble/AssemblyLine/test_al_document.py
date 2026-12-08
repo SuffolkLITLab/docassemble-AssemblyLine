@@ -6,8 +6,7 @@ import unittest
 from unittest.mock import Mock
 from html import unescape
 from unittest.mock import patch
-from .test_helpers import ContextForTests, set_user_dict, ExitStack
-import pytest
+from .test_helpers import set_user_dict, ExitStack
 from docassemble.base.util import (
     DAFile,
     DAFileList,
@@ -25,11 +24,6 @@ from .al_document import (
     _javascript_href,
 )
 from docassemble.base.error import DAError
-
-
-@pytest.fixture(autouse=True)
-def thread_fixture():
-    return ContextForTests("docassemble.AssemblyLine").__enter__()
 
 
 class TestJavascriptHref(unittest.TestCase):
