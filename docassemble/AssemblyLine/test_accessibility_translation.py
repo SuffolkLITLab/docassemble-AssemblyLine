@@ -11,7 +11,12 @@ from jinja2 import Environment
 import pytest
 from docassemble.AssemblyLine import al_document
 
-from .test_helpers import set_thread_lang, ExitStack
+from .test_helpers import ContextForTests, set_thread_lang, ExitStack
+
+
+@pytest.fixture(autouse=True)
+def thread_fixture():
+    return ContextForTests("docassemble.AssemblyLine").__enter__()
 
 
 class Tags(HTMLParser):
@@ -136,6 +141,8 @@ def test_signature_alt_text_uses_current_language(monkeypatch):
         ("es", "Firma de"),
         ("en", "Signature of"),
     ]:
+        stack = ExitStack()
+        set_thread_lang(stack, language)
         from docassemble.base import filter as da_filter
         from importlib import import_module
 
@@ -152,14 +159,10 @@ def test_signature_alt_text_uses_current_language(monkeypatch):
             "image_url",
             lambda reference, alt, width, **kwargs: f"<img {alt}>",
         )
-        with ExitStack() as stack:
-            set_thread_lang(stack, language)
-            markup = f"[FILE 1, 300px, {person.signature.get_alt_text()}]"
-            match = re.match(
-                r"\[FILE ([^,\]]+), *([0-9A-Za-z.%]+), *([^\]]*)\]", markup
-            )
-            rendered = image_url_string(match)
-            assert Tags(rendered).tags == [("img", {"alt": prefix + ' Ana " & García'})]
+        markup = f"[FILE 1, 300px, {person.signature.get_alt_text()}]"
+        match = re.match(r"\[FILE ([^,\]]+), *([0-9A-Za-z.%]+), *([^\]]*)\]", markup)
+        rendered = image_url_string(match)
+        assert Tags(rendered).tags == [("img", {"alt": prefix + ' Ana " & García'})]
 
 
 def test_language_selector_escapes_translated_accessible_name(monkeypatch):
