@@ -7,6 +7,7 @@ from .al_general import (
     ALIndividual,
     ALAddress,
     ALPeopleList,
+    ALPeopleTable,
     escape_markdown,
     get_visible_al_nav_items,
 )
@@ -1125,6 +1126,18 @@ def test_backticks_in_people_review_table():
         (f"Edit {name}", "/edit"),
         (f"Delete {name}", "/delete"),
     ]
+
+
+def test_people_table_exports_original_punctuation():
+    values = [r"A\B `Smith` &#96; | Jones", "12 First St.", "(617) 555-0101"]
+    headers = ["Name", "Address", "Phone number"]
+    table = ALPeopleTable("people.table")
+    table.display_table = Mock()
+    table.display_table.header_and_contents.return_value = (
+        headers,
+        [[escape_markdown(value) for value in values]],
+    )
+    assert table.header_and_contents() == (headers, [values])
 
 
 if __name__ == "__main__":

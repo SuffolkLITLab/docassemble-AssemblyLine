@@ -1,4 +1,5 @@
 from copy import deepcopy
+from html import unescape
 from typing import Callable, Dict, List, Literal, Union, Optional, Any
 from docassemble.base.util import (
     Address,
@@ -11,6 +12,7 @@ from docassemble.base.util import (
     DADict,
     DAFile,
     DAList,
+    DALazyTableTemplate,
     date_difference,
     DAWeb,
     ensure_definition,
@@ -52,6 +54,7 @@ __all__ = [
     "ALAddressList",
     "ALIndividual",
     "ALPeopleList",
+    "ALPeopleTable",
     "Applicant",
     "Applicant",
     "get_visible_al_nav_items",
@@ -1060,6 +1063,30 @@ class ALNameList(DAList):
         if not item:
             item = ""
         return f'<a href="{url}" role="button" class="{classes}" aria-label="{word("Delete")} {str(item)}"><span class="text-nowrap"><i class="fa-solid fa-trash"></i> {word("Delete")}</span></a>'
+
+
+class ALPeopleTable(DALazyTableTemplate):
+    """Expose the review table's Markdown display and its original plain-text data.
+
+    The default people table escapes each data cell before Docassemble builds
+    the Markdown row. Its native export and dataframe methods both obtain
+    their data from header_and_contents().
+    """
+
+    @property
+    def content(self):
+        """Return the editable people table as Markdown."""
+        return self.display_table.content
+
+    def show(self, **kwargs):
+        """Show the people table with the requested display options."""
+        return self.display_table.show(**kwargs)
+
+    def header_and_contents(self):
+        """Return translated headers and the original text of each escaped cell."""
+        headers, rows = self.display_table.header_and_contents()
+        # Unescape once so a literal entity typed by the user stays literal.
+        return headers, [[unescape(cell) for cell in row] for row in rows]
 
 
 class ALPeopleList(DAList):
