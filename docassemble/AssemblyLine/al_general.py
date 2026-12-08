@@ -79,7 +79,14 @@ _MARKDOWN_ENTITIES = {ord(char): f"&#{ord(char)};" for char in string.punctuatio
 
 
 def escape_markdown(value: Any) -> str:
-    """Render a plain-text value literally in a Markdown table cell or button label."""
+    """Render a plain-text value literally in a Markdown table cell or button label.
+
+    Args:
+        value: The text or object to display. None produces an empty string.
+
+    Returns:
+        str: Display text with ASCII punctuation encoded as character references.
+    """
     # Character references survive both Docassemble's table processing and Markdown.
     return ("" if value is None else str(value)).translate(_MARKDOWN_ENTITIES)
 

@@ -3,7 +3,6 @@
 import importlib
 import unittest
 from bs4 import BeautifulSoup
-from markdown import markdown
 from .test_helpers import ContextForTests
 from .al_general import (
     ALIndividual,
@@ -14,7 +13,7 @@ from .al_general import (
 )
 from unittest.mock import Mock, patch
 from docassemble.base.util import DADict
-from docassemble.base.functions import value as da_value
+from docassemble.base.functions import this_thread, value as da_value
 
 
 def _patch_this_thread(testcase, thread, *targets):
@@ -1117,13 +1116,17 @@ class test_get_visible_al_nav_items(unittest.TestCase):
 
 def test_backticks_in_people_review_table():
     name = "qwer`asdf"
-    people = ALPeopleList("people")
-    edit = people._edit_button("/edit", "", name)
-    delete = people._delete_button("/delete", "", name)
-    table = f"| Name | Actions |\n| --- | --- |\n| {escape_markdown(name)} | {edit}{delete} |"
-    row = BeautifulSoup(markdown(table, extensions=["tables"]), "html.parser").tbody.tr
+    with ContextForTests("docassemble.AssemblyLine"):
+        people = ALPeopleList("people")
+        edit = people._edit_button("/edit", "", name)
+        delete = people._delete_button("/delete", "", name)
+        table = f"| Name | Actions |\n| --- | --- |\n| {escape_markdown(name)} | {edit}{delete} |"
+        row = BeautifulSoup(this_thread.markdown.convert(table), "html.parser").tbody.tr
     assert row.td.get_text() == name
-    assert row.find("a", attrs={"aria-label": f"Edit {name}"})["href"] == "/edit"
+    assert [(a["aria-label"], a["href"]) for a in row.find_all("a")] == [
+        (f"Edit {name}", "/edit"),
+        (f"Delete {name}", "/delete"),
+    ]
 
 
 if __name__ == "__main__":
