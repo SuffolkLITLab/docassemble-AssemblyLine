@@ -2,6 +2,8 @@
 
 import importlib
 import unittest
+from bs4 import BeautifulSoup
+from markdown import markdown
 from .test_helpers import ContextForTests
 from .al_general import (
     ALIndividual,
@@ -1113,17 +1115,15 @@ class test_get_visible_al_nav_items(unittest.TestCase):
         self.assertEqual(get_visible_al_nav_items(data), expected)
 
 
-class test_escape_markdown(unittest.TestCase):
-    def test_escapes_backtick_in_name(self):
-        # ILAO report: backtick in a defendant name breaks review-table markdown (#1149)
-        self.assertEqual(escape_markdown("qwer`asdf"), r"qwer\`asdf")
-
-    def test_escapes_common_markdown_punctuation(self):
-        self.assertEqual(escape_markdown("*bold*_under_"), r"\*bold\*\_under\_")
-
-    def test_none_and_empty(self):
-        self.assertEqual(escape_markdown(None), "")
-        self.assertEqual(escape_markdown(""), "")
+def test_backticks_in_people_review_table():
+    name = "qwer`asdf"
+    people = ALPeopleList("people")
+    edit = people._edit_button("/edit", "", name)
+    delete = people._delete_button("/delete", "", name)
+    table = f"| Name | Actions |\n| --- | --- |\n| {escape_markdown(name)} | {edit}{delete} |"
+    row = BeautifulSoup(markdown(table, extensions=["tables"]), "html.parser").tbody.tr
+    assert row.td.get_text() == name
+    assert row.find("a", attrs={"aria-label": f"Edit {name}"})["href"] == "/edit"
 
 
 if __name__ == "__main__":

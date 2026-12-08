@@ -902,11 +902,11 @@ table: x.table
 rows: x
 columns:
   - Name: |
-      escape_markdown(row_item.name) if defined('row_item.name.first') else ''
+      escape_markdown(row_item.name) if row_item.name.attribute_defined('first') else ''
   - Address: |
-      escape_markdown(row_item.address) if defined('row_item.address.address') else ''
+      escape_markdown(row_item.address.on_one_line()) if row_item.address.attribute_defined('address') else ''
   - Phone number: |
-      escape_markdown(row_item.phone_number) if defined('row_item.phone_number') else ''
+      escape_markdown(row_item.attr('phone_number'))
 edit:
   - name.first
   - address.address

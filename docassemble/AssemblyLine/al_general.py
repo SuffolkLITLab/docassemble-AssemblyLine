@@ -40,6 +40,7 @@ from docassemble.base.util import (
 )
 import docassemble.base.functions
 import random
+import string
 import re
 import pycountry
 
@@ -74,27 +75,17 @@ __all__ = [
     "escape_markdown",
 ]
 
-##########################################################
-# Base classes
-
-_MARKDOWN_ESCAPE_CHARS = "\\`*_{}[]()#+-.!|"
+_MARKDOWN_ENTITIES = {ord(char): f"&#{ord(char)};" for char in string.punctuation}
 
 
 def escape_markdown(value: Any) -> str:
-    """Escape markdown punctuation so user-entered text is safe in review tables.
+    """Render a plain-text value literally in a Markdown table cell or button label."""
+    # Character references survive both Docassemble's table processing and Markdown.
+    return ("" if value is None else str(value)).translate(_MARKDOWN_ENTITIES)
 
-    Docassemble review tables render cell values as markdown. A backtick or other
-    markdown character in a name/email/address can break the table and leave the
-    edit controls unusable (see SuffolkLITLab/docassemble-AssemblyLine#1149).
 
-    Args:
-        value: Any value that will be stringified into a markdown table cell.
-
-    Returns:
-        str: The string with markdown special characters backslash-escaped.
-    """
-    text = "" if value is None else str(value)
-    return "".join(("\\" + ch) if ch in _MARKDOWN_ESCAPE_CHARS else ch for ch in text)
+##########################################################
+# Base classes
 
 
 def safe_subdivision_type(country_code: str) -> Optional[str]:
@@ -1447,15 +1438,11 @@ class ALPeopleList(DAList):
 
     def _edit_button(self, url, classes, item=None):
         """Overrides the DAList edit button function to include the name of the individual being edited in the label"""
-        if not item:
-            item = ""
-        return f'<a href="{url}" role="button" class="{classes}" aria-label="{word("Edit")} {str(item)}"><span class="text-nowrap"><i class="fa-solid fa-pencil-alt"></i> {word("Edit")}</span></a> '
+        return f'<a href="{url}" role="button" class="{classes}" aria-label="{word("Edit")} {escape_markdown(item)}"><span class="text-nowrap"><i class="fa-solid fa-pencil-alt"></i> {word("Edit")}</span></a> '
 
     def _delete_button(self, url, classes, item=None):
         """Overrides the DAList delete button function to include the name of the individual being deleted in the label"""
-        if not item:
-            item = ""
-        return f'<a href="{url}" role="button" class="{classes}" aria-label="{word("Delete")} {str(item)}"><span class="text-nowrap"><i class="fa-solid fa-trash"></i> {word("Delete")}</span></a>'
+        return f'<a href="{url}" role="button" class="{classes}" aria-label="{word("Delete")} {escape_markdown(item)}"><span class="text-nowrap"><i class="fa-solid fa-trash"></i> {word("Delete")}</span></a>'
 
 
 class _SignatureAltText:
