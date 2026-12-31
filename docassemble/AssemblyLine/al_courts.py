@@ -195,7 +195,9 @@ class ALCourt(Court):
         all_info = f"**{ self.short_label() }**"
         if hasattr(self, "address"):
             all_info = f"{ all_info }[BR]{ self.address.on_one_line() }"
-        return f"{ all_info }[BR]{ self.description }"
+        if hasattr(self, "description") and self.description:
+            return f"{ all_info }[BR]{ self.description }"
+        return all_info
 
     def from_row(
         self, df_row: Union[pd.Series, pd.DataFrame], ensure_lat_long: bool = True
@@ -235,27 +237,28 @@ class ALCourt(Court):
         if "location_longitude" in df_row:
             self.location.longitude = df_row["location_longitude"]
             self.address.location.longitude = df_row["location_longitude"]
-        for attribute_candidate in set(df_row.keys()) - {
+        for raw_key in set(df_row.keys()) - {
             "location_latitude",
             "location_longitude",
         }:
+            attribute_candidate = str(raw_key).strip()
             if (
                 attribute_candidate.startswith("address_")
                 and attribute_candidate.isidentifier()
             ):
                 setattr(
-                    self.address, attribute_candidate[8:], df_row[attribute_candidate]
+                    self.address, attribute_candidate[8:], df_row[raw_key]
                 )
             else:
                 # Handle the rest. We hope to see `name` here at least.
                 if attribute_candidate.isidentifier():
-                    setattr(self, attribute_candidate, df_row[attribute_candidate])
+                    setattr(self, attribute_candidate, df_row[raw_key])
                 else:
                     try:
                         setattr(
                             self,
                             space_to_underscore(attribute_candidate),
-                            df_row[attribute_candidate],
+                            df_row[raw_key],
                         )
                     except:
                         log(
