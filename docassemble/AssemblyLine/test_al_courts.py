@@ -87,3 +87,25 @@ def test_search_without_filters_does_not_mutate_source(courts):
         search_string="court", search_columns=["name", "department"]
     ) == list(frame["name"].items())
     pd.testing.assert_frame_equal(frame, original)
+
+
+def test_as_court_loads_general_attributes_and_strips_column_names(courts, monkeypatch):
+    loader, _ = courts
+    frame = pd.DataFrame(
+        {
+            "name": ["North Court", "South Court"],
+            " description ": ["Handles civil filings", None],
+            "address_city": ["Salem", "Boston"],
+        },
+        index=[1, 2],
+    )
+    monkeypatch.setattr(loader, "_load_courts", lambda: frame)
+
+    north = loader.as_court("north_court", 1)
+    assert north.description == "Handles civil filings"
+    assert north.address.city == "Salem"
+    assert "Handles civil filings" in north.short_description()
+
+    south = loader.as_court("south_court", 2)
+    assert not hasattr(south, "description")
+    assert "South Court" in south.short_description()
