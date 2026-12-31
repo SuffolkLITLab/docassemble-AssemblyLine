@@ -579,7 +579,8 @@ back button label: Back
 buttons:
   - Exit: leave
     url: ${ AL_ORGANIZATION_HOMEPAGE }
-  - Start over: new_session
+  - Start over: leave
+    url: ${ url_of('new_session') }
 ---
 code: |
   al_show_email_to_user_on_errors = get_config("assembly line", {}).get(
@@ -618,7 +619,8 @@ subquestion: |
   ${ al_user_bundle.download_list_html(key="emergency_download") }
 buttons:
   - Leave: leave
-  - Start over: new_session
+  - Start over: leave
+    url: ${ url_of('new_session') }
 ---
 template: al_formatted_error_message
 subject: |
