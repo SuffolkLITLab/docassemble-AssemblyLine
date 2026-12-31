@@ -316,6 +316,29 @@ class TestSingleDocumentBundleFilename(unittest.TestCase):
         self.assertEqual(result.title, "Translated bundle title")
         self.assertIsInstance(result.title, str)
 
+    def test_bundle_as_pdf_invalidates_cache_when_filename_or_title_changes(self):
+        child_pdf = FakePdf()
+        bundle = ALDocumentBundle(
+            "bundle",
+            elements=[FakeSingleDoc(child_pdf)],
+            title="Judgment without Children",
+            filename="judgment-without-children.pdf",
+            enabled=True,
+        )
+
+        first = bundle.as_pdf()
+        self.assertEqual(first.filename, "judgment-without-children.pdf")
+        self.assertEqual(first.title, "Judgment without Children")
+
+        # Simulate conditional filename/title changing after a review-screen edit.
+        bundle.filename = "judgment-with-children.pdf"
+        bundle.title = "Judgment with Children"
+        updated = bundle.as_pdf()
+
+        self.assertEqual(updated.filename, "judgment-with-children.pdf")
+        self.assertEqual(updated.title, "Judgment with Children")
+        self.assertIn("judgment-with-children.pdf", updated.attribute_filenames)
+
 
 class TestSingleDocumentFilename(unittest.TestCase):
     def test_document_as_pdf_renames_plain_dafile_to_document_filename(self):

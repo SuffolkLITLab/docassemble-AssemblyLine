@@ -2338,9 +2338,6 @@ class ALDocumentBundle(DAList):
         if pdfa:
             safe_key = safe_key + "-pdfa"
 
-        if hasattr(self.cache, safe_key):
-            return getattr(self.cache, safe_key)
-
         # When running automated tests, the "preview" version of the file is
         # downloaded along with the final. Previously, the final version
         # ovewrote the preview version. This makes the tests more useful by
@@ -2351,6 +2348,17 @@ class ALDocumentBundle(DAList):
             append_suffix: str = f"_{key}"
         else:
             append_suffix = ""
+
+        if hasattr(self.cache, safe_key):
+            cached = getattr(self.cache, safe_key)
+            expected_filename = f"{base_name(self.filename)}{append_suffix}.pdf"
+            expected_title = str(self.title)
+            if (
+                getattr(cached, "filename", None) == expected_filename
+                and str(getattr(cached, "title", "")) == expected_title
+            ):
+                return cached
+            delattr(self.cache, safe_key)
         files = self.enabled_documents(refresh=refresh)
         if len(files) == 0:
             # In the case of no enabled files, avoid errors
@@ -2494,12 +2502,20 @@ class ALDocumentBundle(DAList):
 
         zip_key = f"{ space_to_underscore( key )}_zip"
 
-        # Speed up performance if can (docs say `zip_file` works like `pdf_concatenate`)
-        if hasattr(self.cache, zip_key):
-            return getattr(self.cache, zip_key)
-
         # strip out a possible '.pdf' ending then add '.zip'
         zipname = os.path.splitext(self.filename)[0]
+        expected_zip_filename = zipname + ".zip"
+        expected_zip_title = str(self.title) if title == "" else title
+
+        # Speed up performance if can (docs say `zip_file` works like `pdf_concatenate`)
+        if hasattr(self.cache, zip_key):
+            cached = getattr(self.cache, zip_key)
+            if (
+                getattr(cached, "filename", None) == expected_zip_filename
+                and str(getattr(cached, "title", "")) == expected_zip_title
+            ):
+                return cached
+            delattr(self.cache, zip_key)
 
         if format == "docx":
             docs = []
